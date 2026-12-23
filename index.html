@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אליפות הנסיעה</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#7ad3f7,#1b2a63);--ink:light-dark(#17212b,#f6f4ea);--card:light-dark(#fff,#2a3b7d);--hill:light-dark(#38a868,#14574a);--hill2:light-dark(#2a8a55,#0f443c);--road:#30343c;--bus:#ef4129;--sun:light-dark(#ffd21f,#f3ecc8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.45 Rubik,Arial,sans-serif;overflow-x:clip;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+h1,h2{margin:0;font-weight:900;line-height:1.08;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:48px;border-radius:14px;padding:12px 18px;font-weight:700}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:var(--bus);color:#fff;width:100%;font-size:20px}
+.ghost{background:none;text-decoration:underline;text-underline-offset:4px}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:16px 18px 20px;display:flex;flex-direction:column}
+.small{font-size:15px;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin:0 auto;padding:12px 18px 0;font-weight:700}
+#top b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+#bar{height:10px;background:color-mix(in srgb,var(--ink) 18%,transparent);margin:10px 18px 0;border-radius:9px;overflow:hidden;max-width:524px;width:calc(100% - 36px);align-self:center}
+#bar i{display:block;height:100%;background:var(--bus);border-radius:9px}
+</style>
+<div id="top" hidden><span id="rname"></span><b id="score"></b></div>
+<div id="bar" hidden><i></i></div>
+
+<style>
+form{display:grid;gap:12px;margin-top:20px}
+label{display:grid;gap:5px;font-weight:700}
+input[type=text]{background:var(--card);border:0;border-radius:14px;padding:12px 16px;font-size:18px;height:52px;width:100%}
+#code{font-size:28px;font-weight:900;letter-spacing:.3em;text-align:center;direction:ltr}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}
+.sides legend{font-weight:700;margin-bottom:5px}
+.sides label{display:block}
+.sides input{position:absolute;opacity:0}
+.sides span{display:grid;place-items:center;height:50px;border-radius:14px;background:var(--card);cursor:pointer}
+.sides input:checked+span{background:var(--ink);color:var(--sky)}
+.sides input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+#err{color:light-dark(#a01503,#ffc2b8);font-weight:700;min-height:1.4em;margin:0}
+h1{font-size:46px}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opts button{display:flex;gap:12px;align-items:center;text-align:start;color:#fff;font-size:18px;line-height:1.25;min-height:60px;padding:8px 14px}
+.opts button b{font-size:22px;font-weight:900;flex:none;width:1.1em}
+.c0{background:#c9301a}.c1{background:#1b5fc4}.c2{background:#7a3bb0}.c3{background:#0c7a55}
+.opts.done button{cursor:default}
+.dim{opacity:.45}
+.pick{box-shadow:0 0 0 4px var(--sky),0 0 0 8px var(--ink)}
+h2{font-size:27px}
+.emo{font-size:64px;line-height:1.2;text-align:center;margin:8px 0}
+.note{margin:16px 0 0}
+.verdict{font-size:24px;font-weight:900;margin:16px 0 0}
+.mid{margin:auto 0}
+.big{font-size:min(28vw,120px);font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums;direction:ltr}
+.val{font-size:60px;font-weight:900;text-align:center;direction:ltr;margin-top:18px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:48px;accent-color:var(--bus);direction:ltr;margin:6px 0}
+.ends{display:flex;justify-content:space-between;direction:ltr;font-size:15px}
+.steps{display:flex;gap:10px;justify-content:center;direction:ltr}
+.steps button{background:var(--card);width:72px;font-size:20px}
+.qr{background:#fff;border-radius:18px;padding:12px;width:min(62vw,250px);margin:14px auto;display:block}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row button,.plain{background:var(--card)}
+.a{display:grid;place-items:center;text-decoration:none;min-height:52px;border-radius:14px;font-weight:700;font-size:20px;background:#0c7a55;color:#fff;margin:14px 0 10px}
+textarea{width:100%;height:130px;border:0;border-radius:14px;padding:12px;background:var(--card);color:inherit;font:inherit;font-size:16px}
+ol{padding:0;list-style:none;margin:14px 0}
+ol li{display:flex;gap:10px;padding:9px 0;border-bottom:2px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+ol li b:last-child{margin-inline-start:auto}.me{background:var(--card);border-radius:10px;padding-inline:10px!important}
+</style>
+<main id="stage" aria-live="polite"></main>
+
+<style>
+#scene{position:relative;height:150px;flex:none;overflow:hidden;width:100%;direction:ltr}
+#scene>svg{position:absolute;inset:0;width:100%;height:100%}
+#bus{position:absolute;bottom:20px;left:4%;width:104px;transition:left 1s linear}
+#bus svg{display:block;width:100%;animation:bump .7s ease-in-out infinite alternate}
+@keyframes bump{to{transform:translateY(-3px)}}
+body.play #scene{height:78px}
+#scene>#finish{inset:auto 3% 38px auto;width:36px;height:54px}
+</style>
+<div id="scene" aria-hidden="true">
+<svg viewBox="0 0 800 150" preserveAspectRatio="xMidYMax slice"><circle cx="630" cy="42" r="28" fill="var(--sun)"/><path d="M0 92Q110 20 240 82T500 70T800 80V150H0Z" fill="var(--hill)"/><path d="M0 112Q180 70 360 106T800 98V150H0Z" fill="var(--hill2)"/><path d="M0 112h800v38H0z" fill="var(--road)"/><path d="M0 132h800" stroke="#fff" stroke-width="4" stroke-dasharray="34 26"/></svg>
+<svg id="finish" viewBox="0 0 40 60"><path d="M4 0h4v60H4z" fill="var(--ink)"/><path d="M8 2h30v24H8z" fill="#fff"/><path d="M8 2h10v8H8zM28 2h10v8H28zM18 10h10v8H18zM8 18h10v8H8zM28 18h10v8H28z" fill="#17212b"/></svg>
+<div id="bus"><svg viewBox="0 0 130 66"><path d="M8 4h104q10 0 12 12l4 26v14H4V10q0-6 4-6z" fill="var(--bus)"/><path d="M4 40h123l1 8H4z" fill="#ffd21f"/><g fill="#d9f3ff"><rect x="11" y="12" width="20" height="18" rx="3"/><rect x="36" y="12" width="20" height="18" rx="3"/><rect x="61" y="12" width="20" height="18" rx="3"/><path d="M88 12h24q4 0 5 6l3 17H88z"/></g><g fill="#17212b"><circle cx="21" cy="24" r="6"/><circle cx="46" cy="23" r="6"/><circle cx="71" cy="24" r="6"/><circle cx="102" cy="25" r="6"/><circle cx="30" cy="55" r="10"/><circle cx="100" cy="55" r="10"/></g><g fill="#fff"><circle cx="30" cy="55" r="4"/><circle cx="100" cy="55" r="4"/></g></svg></div>
+</div>
+
+<script src="mqtt.min.js"></script>
+<script>
+{
+const URL_='https://yuvalebel.github.io/trainData/', QR='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM6 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM30 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM6 17h1v1h-1zM10 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM8 18h1v1h-1zM16 18h1v1h-1zM19 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM30 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM15 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM30 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1z';
+// ---------- content: c = index of the right answer ----------
+const R1=[
+['מה לא מסתתר בראשי התיבות C4I?',['Command','Communications','Cash flow','Computers'],2,'שליטה, תקשורת, מחשבים, מודיעין. התזרים נשאר אצלנו.'],
+['אלביט נסחרת בנאסד״ק. מה הסימול?',['EBIT','ESLT','ELBT','ELTA'],1,'ESLT. מי שענה EBIT, זה מובן לגמרי.'],
+['מה היה המוצר הראשון של אלביט?',['מכשיר קשר','מל״ט','כוונת לטנק','מחשב'],3,'מיני-מחשב בשם ״אלביט 100״. החברה נקראה אז אלביט מחשבים.'],
+['המל״טים נקראים הרמס, על שם אל יווני. אל של מה?',['המסחר והשליחים','המלחמה','הרעם','הים'],0,'הרמס היה שליח האלים וגם פטרון המסחר. כלומר, אחד משלנו.'],
+['איזו חטיבה צמחה הכי מהר ברבעון השלישי של 2026?',['כלי טיס','תקשוב וסייבר','יבשה','מודיעין ול״א'],3,'מודיעין ול״א עם 32%. יבשה אחריה עם 28%, תקשוב וסייבר עם 11%.'],
+['כמה זמן נמשך תהליך ההפרטה של תעש, עד שאלביט רכשה אותה?',['שנה','5 שנים','17 שנה','30 שנה'],2,'17 שנה. ואתם חשבתם שהאישור שלכם תקוע.']];
+const R2=[
+['באיזו שנה נוסדה אלביט?',1950,2000,1,1966,'','1966. אלרון ומשרד הביטחון הקימו אותה.'],
+['מה היה צבר ההזמנות בסוף ספטמבר 2026, במיליארדי דולרים?',5,65,1,33,'','33 מיליארד דולר, שיא של החברה.'],
+['איזה אחוז מהצבר מגיע מחוץ לישראל?',0,100,1,74,'%','כ-74%.'],
+['בכמה אחוזים צמחו הכנסות תקשוב וסייבר ברבעון השלישי, לעומת הרבעון המקביל?',0,50,1,11,'%','11%, בעיקר ממערכות שליטה ובקרה באירופה.'],
+['כמה פעמים נכתב ״מזל טוב״ בקבוצת הוואטסאפ של האגף ב-2026?',0,2500,10,1236,'','1,236 פעמים. בערך שלוש וחצי ביום, כולל שבתות.']];
+const R3=[
+['איזו בשורה הגיעה לקבוצה אתמול בבוקר?',['יש חניה','אפשר לשתות חלב מוקצף מהמכונה','הבונוס נכנס','המזגן תוקן'],1,'צינורית חדשה והיגיינית, עם ארבעה סימני קריאה.'],
+['מה האימוג׳י הכי נפוץ בקבוצה ב-2026?',['🎂','🙏','❤️','🥳'],3,'🥳 עם 687 הופעות. ❤️ במקום השני.'],
+['קבוצה של אנשי כספים, שנה שלמה. כמה פעמים נכתבה בה המילה ״אקסל״?',['פעם אחת','38','164','512'],0,'פעם אחת: ״אצלי האקסלים זזים קצת יותר לאט״.'],
+['בסקר ההזמנות לחוף, 24 בחרו המבורגר עם צ׳יפס. כמה בחרו אותו המבורגר עם סלט?',['12','9','5','1'],3,'אדם אחד. כל הכבוד לו, מי שזה לא יהיה.'],
+['מה לא היה בתפריט של היום התימני בחדר האוכל?',['קובנה','ג׳חנון','לחוח','חילבה'],1,'הובטחו מרק, קובנה, לחוח, סחוג וחילבה. על ג׳חנון אף אחד לא דיבר.'],
+['10 דקות של גשם והכול סביב המשרד מוצף. מה ענו בקבוצה?',['מישהו הזמין סירה?','הודעתי שאני לא חוזר הביתה','מי סוגר חלון?','אפשר לעבוד מהבית?'],1,'ומיד אחר כך: ״מי רוצה טרמפ?״'],
+['מה ביקשו מאיתנו לא לשכוח לפני יום הגיבוש הקודם?',['מצב רוח','כובע','טלפון טעון מלאאאא','תג עובד'],2,'טלפון טעון. תסתכלו רגע על הסוללה שלכם.'],
+['איזה איחול הכי פחות נפוץ בברכות יום ההולדת שלנו?',['נחת','בריאות','אושר','הצלחה'],0,'בריאות ואושר כמעט בתיקו עם יותר מ-930 כל אחד. נחת עם 330 בלבד.']];
+const R4=[
+['מי הכי הרבה פעמים עונה ״מזל טוב״ ראשון, מיד אחרי מי שפתח את הברכות?',['שלום','רוחמה','קרן','אירה'],1,'רוחמה, 10 פעמים. שלום ממש אחריה עם 9.'],
+['שיא המהירות: ״מזל טוב״ 14 שניות אחרי הברכה הראשונה. של מי השיא?',['שרון','אלירן','מיכל','מתן'],3,'מתן, ב-25 בספטמבר 2025 בשעה 22:17.'],
+['היו 89 ימי ברכות גדולים בקבוצה מאז מרץ 2025. בכמה מהם ליאורה בירכה ראשונה?',['12','31','59','84'],2,'59. בערך שני שלישים מהפעמים.'],
+['מי כתב הכי הרבה פעמים ״עד 120״ ב-2026?',['אלירן','יפה','גלעד','מתן'],0,'אלירן עם 35. יפה במקום השני עם 31.'],
+['502 אימוג׳ים בשנה אחת. מי שיאן האימוג׳י של הקבוצה?',['טניה','שיבי','ליאורה','רוחמה'],3,'רוחמה, עם ממוצע של 8 אימוג׳ים להודעה.'],
+['ברכה עם 🌈. מי כנראה שלח אותה?',['גיל','אירה','רועי','רחל'],1,'אירה, 26 הודעות עם קשת ב-2026.'],
+['מי מסיים ברכות ב״ושכל שתרצה לו יהי״?',['נפתלי','עידן','גלעד','אריה'],2,'גלעד, 24 פעמים ב-2026.'],
+['מי כמעט לא מפספס אף חגיגה, ובירך ב-80 מתוך 89 הימים?',['מיכל א׳','גלי','קרן','סיון'],0,'מיכל אוחנה. גלי אחריה עם 77.']];
+const R5=[
+['🌊💵',['הלבנת הון','תזרים מזומנים','קרן השתלמות','מפרץ מס'],1,'תזרים מזומנים.'],
+['👀🧾',['ביקורת פתע','חשבונית עסקה','רואה חשבון','דוח נסיעות'],2,'רואה חשבון.'],
+['🤏💰',['קופה קטנה','תקציב אפס','שכר מינימום','עמלה'],0,'קופה קטנה.'],
+['📦📦📦✍️',['ספירת מלאי','תעודת משלוח','מחסן ערובה','צבר הזמנות'],3,'צבר הזמנות.'],
+['🚢🌊💸',['סחר חוץ','עלות שקועה','דמי משלוח','ביטוח ימי'],1,'עלות שקועה. אין מה לבכות עליה.'],
+['🏠💧',['נזק צנרת','נדל״ן מניב','נכס נזיל','דירה על הים'],2,'נכס נזיל.']];
+const FQ=['כמה שילמה אלביט על תעש ב-2018?',['800 מיליון ש״ח','1.8 מיליארד ש״ח','3.5 מיליארד ש״ח','6 מיליארד ש״ח'],1,'1.8 מיליארד ש״ח, ועוד 100 מיליון שהותנו בביצועים.'];
+// ---------- timeline: every phone derives the same screen from the clock ----------
+const T=[];let at=0;
+const add=(d,o)=>{T.push({...o,s:at,d});at+=d};
+const intro=(r,n,h,p,d=12)=>add(d,{k:'intro',r,n,h,p});
+const quiz=(r,L,a,b,emo)=>L.forEach((q,i)=>{const o={r,id:r+'_'+i,q,emo,no:`${i+1}/${L.length}`};add(a,{k:'q',...o});add(b,{k:'qr',...o})});
+intro('כמה אתם אלביט?',1,'כמה אתם אלביט?','עונים מהר, מקבלים יותר. עד 1,000 נקודות לשאלה.');
+quiz('כמה אתם אלביט?',R1,18,10);
+add(9,{k:'lb',r:'טבלה בלייב'});
+intro('הערכת שווי',2,'הערכת שווי','מזיזים את המחוון למספר הנכון. ככל שקרובים יותר, מקבלים יותר.');
+R2.forEach((q,i)=>{const o={r:'הערכת שווי',id:'n_'+i,q,no:`${i+1}/${R2.length}`};add(20,{k:'n',...o});add(12,{k:'nr',...o})});
+add(9,{k:'lb',r:'טבלה בלייב'});
+intro('נכתב בקבוצה',3,'נכתב בקבוצה','שאלות מתוך הוואטסאפ של האגף.');
+quiz('נכתב בקבוצה',R3,18,10);
+add(9,{k:'lb',r:'טבלה בלייב'});
+intro('אליפות המזל טוב',4,'אליפות המזל טוב','מי הכי מהיר, מי הכי עקבי ומי חי על אימוג׳ים. הנתונים מקבוצת האגף.');
+quiz('אליפות המזל טוב',R4,18,10);
+add(9,{k:'lb',r:'טבלה בלייב'});
+intro('חידון אימוג׳י',5,'חידון אימוג׳י','איזה מושג מעולם הכספים מסתתר כאן?');
+quiz('חידון אימוג׳י',R5,15,8,1);
+add(9,{k:'lb',r:'טבלה בלייב'});
+add(22,{k:'bet',r:'הימור אחרון'});
+add(20,{k:'q',r:'הימור אחרון',id:'fin',q:FQ,fin:1});add(12,{k:'qr',r:'הימור אחרון',id:'fin',q:FQ,fin:1});
+intro('טקס הסיום',6,'והמנצחים הם','סופרים את הנקודות האחרונות.',10);
+[2,1,0].forEach(n=>add(8,{k:'pod',r:'טקס הסיום',n}));
+const LEN=at;
+// ---------- state ----------
+const $=q=>document.querySelector(q),stage=$('#stage'),nf=n=>Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={name:'',side:'',code:'',start:0,a:{}},cur=-2,view='home';
+const KEY='nesia3';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const tm=()=>(Date.now()-S.start)/1000;
+function pts(seg){ // points for a finished question
+  const a=S.a[seg.id];if(!a)return 0;
+  if(seg.k==='nr'){const[,lo,hi,,ans]=seg.q;return Math.round(1000*Math.max(0,1-2.5*Math.abs(a.v-ans)/(hi-lo)))}
+  return a.v===seg.q[2]?500+Math.round(500*Math.max(0,1-a.t/seg.lim)):0}
+T.forEach((s,i)=>{if(s.k==='qr')s.lim=T[i-1].d});
+function score(t=tm()){let p=0;
+  for(const s of T){if(s.s>t)break;
+    if(s.k==='qr'&&s.fin){const b=(S.a.bet?.v??0)/100;if(S.a.fin)p+=(S.a.fin.v===s.q[2]?1:-1)*p*b;else p-=p*b;p=Math.round(p)}
+    else if(s.k==='qr'||s.k==='nr')p+=pts(s);
+    }
+  return p}
+// ---------- live scores: every phone publishes its own score, every phone draws the table ----------
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ROOM='nesia-49bf9e0ec53e8723';
+let P=new Map(),conns=[],sent='',room='';
+const rows=()=>[...P.values()].sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n));
+const online=()=>conns.some(c=>c.connected);
+function live(code){ if(room===code||!window.mqtt)return; conns.forEach(c=>c.end(true));P=new Map();sent='';room=code;
+ conns=BROKERS.map(u=>{const c=mqtt.connect(u,{protocolVersion:5,reconnectPeriod:3000,connectTimeout:8000,clientId:'n'+Math.random().toString(36).slice(2,12)});
+  c.on('connect',()=>{c.subscribe(`${ROOM}/${code}/+`);sent='';push();paint()});
+  c.on('message',(t,m)=>{const id=t.split('/')[2];try{const d=JSON.parse(m.toString());if(typeof d.n!=='string'||!Number.isFinite(d.p)||!['ימין','שמאל'].includes(d.s))return;const o=P.get(id);if(!o||(d.i>=o.i))P.set(id,{n:d.n.slice(0,16),s:d.s,p:Math.max(0,Math.min(99999,Math.round(d.p))),i:+d.i||0});paint()}catch{}});
+  c.on('error',()=>{});return c})}
+function push(){ if(!S.pid||room!==S.code||view==='home')return; const t=tm(),i=t<0?0:Math.min(T.length,Math.max(0,cur)+1),d=JSON.stringify({n:S.name,s:S.side,p:t<0?0:score(Math.min(t,LEN)),i});
+ P.set(S.pid,{...JSON.parse(d)});if(d===sent||!online())return;sent=d;
+ conns.forEach(c=>c.connected&&c.publish(`${ROOM}/${S.code}/${S.pid}`,d,{retain:true,qos:1,properties:{messageExpiryInterval:10800}}))}
+let pq=0;
+function paint(){ if(pq)return;pq=setTimeout(()=>{pq=0;head();
+ document.querySelectorAll('[data-live]').forEach(e=>{const L=rows(),k=+e.dataset.live,me=L.findIndex(x=>x===P.get(S.pid)),av=s=>{const q=L.filter(x=>x.s===s);return q.length?q.reduce((a,x)=>a+x.p,0)/q.length:0};
+  const li=(x,i)=>`<li${i===me?' class="me"':''}><b>${i+1}</b><span>${esc(x.n)}</span><b>${nf(x.p)}</b></li>`;
+  e.innerHTML=`<ol>${L.slice(0,k).map(li).join('')}${me>=k?li(L[me],me):''}</ol><p style="margin:0;font-weight:700">ימין ${nf(av('ימין'))} מול שמאל ${nf(av('שמאל'))} בממוצע</p>${online()?'':'<p class="small">אין חיבור כרגע. הנקודות שלך נשמרות ויתעדכנו לבד.</p>'}`});
+ document.querySelectorAll('[data-in]').forEach(e=>e.textContent=P.size>1||e.dataset.in==='h'?`${P.size} כבר בפנים: ${rows().map(x=>x.n).join(', ')}`:'')},150)}
+// ---------- screens ----------
+const lets=['א','ב','ג','ד'];
+function home(){view='home';cur=-2;document.body.classList.remove('play');$('#top').hidden=$('#bar').hidden=true;moveBus(0);
+ stage.innerHTML=`<h1>אליפות הנסיעה</h1><p style="margin:10px 0 0">20 דקות, חמישה סיבובים והימור אחרון. מי שנוהג לא משחק.</p>
+ <form><label>השם שלך<input type="text" id="nm" maxlength="16" autocomplete="off" required></label>
+ <fieldset class="sides"><legend>באיזה צד יושבים?</legend><label><input type="radio" name="sd" value="ימין" required><span>ימין</span></label><label><input type="radio" name="sd" value="שמאל"><span>שמאל</span></label></fieldset>
+ <label>קוד המשחק<input type="text" id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" required></label>
+ <p id="err" role="alert"></p><button class="go">עולים לנסיעה</button></form><button class="ghost" id="hostb">אני המנחה</button>`;
+ $('#nm').value=S.name;if(S.side)$(`[value="${S.side==='ימין'?'ימין':'שמאל'}"]`).checked=true;
+ const h=location.hash.match(/^#g(\d{4})$/);if(h)$('#code').value=h[1];
+ $('form').onsubmit=e=>{e.preventDefault();join($('#nm').value.trim(),$('[name=sd]:checked')?.value,$('#code').value.trim())};
+ $('#hostb').onclick=host}
+function when(code){const m=code.match(/^([01]\d|2[0-3])([0-5]\d)$/);if(!m)return 0;const d=new Date();d.setHours(+m[1],+m[2],0,0);return +d}
+function join(name,side,code){
+ const demo=code==='0000',s=demo?Date.now()+4000:when(code),gap=(Date.now()-s)/1000;
+ if(!name||!side)return $('#err').textContent='חסר שם או צד.';
+ if(!s)return $('#err').textContent='הקוד הוא 4 ספרות. שאלו את המנחה.';
+ if(!demo&&gap>LEN+1800)return $('#err').textContent='המשחק עם הקוד הזה כבר נגמר.';
+ if(!demo&&S.code===code&&S.start===s){S.name=name;S.side=side}else S={name,side,code,start:s,a:{}};
+ S.pid??=Math.random().toString(36).slice(2,12);
+ save();play()}
+function play(){view='play';cur=-2;document.body.classList.add('play');live(S.code);push();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}tick()}
+function host(){view='host';
+ stage.innerHTML=`<h2>מתחילים בעוד כמה?</h2><p class="small" style="margin:8px 0 12px">הקוד הוא שעת ההתחלה. בוחרים, קוראים אותו בקול, וכל הטלפונים מתחילים יחד.</p>
+ <div class="row">${[3,5,10].map(m=>`<button data-m="${m}">${m} דקות</button>`).join('')}</div><div id="hc"></div>
+ ${QR.startsWith('M')?`<svg class="qr" viewBox="0 0 33 33" role="img" aria-label="ברקוד להצטרפות"><path d="${QR}" fill="#000" shape-rendering="crispEdges"/></svg>`:''}
+ <button class="ghost" id="bk">חזרה</button>`;
+ stage.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const d=new Date(Math.ceil(Date.now()/6e4)*6e4+(b.dataset.m-1)*6e4),c=String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  $('#hc').innerHTML=`<p class="big" style="margin:18px 0 6px">${c}</p><button class="go" id="hj">גם אני משחק</button><p data-in="h"></p>`;live(c);paint();$('#hj').onclick=()=>{home();$('#code').value=c}});
+ $('#bk').onclick=home}
+function board(){view='board';
+ stage.innerHTML=`<h2>טבלת מובילים</h2><p class="small">מעתיקים מהוואטסאפ את כל הודעות התוצאה ומדביקים כאן.</p><textarea id="tx" aria-label="הודעות התוצאה"></textarea><div id="res"></div><button class="ghost" id="bk">חזרה</button>`;
+ $('#bk').onclick=()=>S.start&&tm()>=LEN&&S.name?play():host();
+ $('#tx').oninput=e=>{const m=new Map();for(const x of e.target.value.matchAll(/אליפות הנסיעה \| (.+?) \| (ימין|שמאל) \| ([\d,]+)/g))m.set(x[1]+x[2],{n:x[1],s:x[2],p:+x[3].replace(/,/g,'')});
+  const L=[...m.values()].sort((a,b)=>b.p-a.p),av=s=>{const q=L.filter(x=>x.s===s);return q.length?q.reduce((a,x)=>a+x.p,0)/q.length:0},r=av('ימין'),l=av('שמאל');
+  $('#res').innerHTML=L.length?`<p class="verdict">${r===l?'תיקו בין הצדדים':'הצד המנצח: '+(r>l?'ימין':'שמאל')}</p><p style="margin:4px 0">ממוצע ימין ${nf(r)}, ממוצע שמאל ${nf(l)}</p><ol>${L.map((x,i)=>`<li><b>${i+1}</b><span>${esc(x.n)} (${x.s})</span><b>${nf(x.p)}</b></li>`).join('')}</ol>`:'<p>לא זוהו תוצאות בטקסט.</p>'}}
+function opts(L,sel,right,on){
+ const o=document.createElement('div');o.className='opts'+(on?'':' done');
+ L.forEach((x,i)=>{const b=document.createElement('button');b.className='c'+i+(sel===i?' pick':'')+(right!=null&&right!==i?' dim':'');b.innerHTML=`<b>${lets[i]}</b><span dir="auto"></span>`;b.lastChild.textContent=x;
+  if(on)b.onclick=()=>{on(i);o.querySelectorAll('button').forEach((q,j)=>{q.classList.toggle('pick',j===i);q.classList.toggle('dim',j!==i)})};else b.disabled=true;o.append(b)});
+ stage.append(o)}
+const put=(id,v,t)=>{S.a[id]={v,t};save()};
+function show(seg){
+ $('#rname').textContent=seg.r+(seg.no?` ${seg.no}`:'');
+ const a=S.a[seg.id],q=seg.q,k=seg.k;
+ if(k==='intro')stage.innerHTML=`<div class="mid"><p style="margin:0;font-weight:700">${seg.n<6?'סיבוב '+seg.n:'סוף הדרך'}</p><h1>${seg.h}</h1><p style="font-size:20px">${seg.p}</p></div>`;
+ else if(k==='q'){stage.innerHTML=seg.emo?`<p class="emo">${q[0]}</p>`:`<h2>${q[0]}</h2>`;
+  opts(q[1],a?.v,null,i=>{if(tm()<seg.s+seg.d)put(seg.id,i,S.a[seg.id]?.v===i?S.a[seg.id].t:tm()-seg.s)});
+  if(a)stage.querySelectorAll('.opts button').forEach((b,j)=>b.classList.toggle('dim',j!==a.v))}
+ else if(k==='qr'){stage.innerHTML=seg.emo?`<p class="emo">${q[0]}</p>`:`<h2>${q[0]}</h2>`;opts(q[1],a?.v,q[2]);
+  const ok=a?.v===q[2];stage.insertAdjacentHTML('beforeend',`<p class="verdict">${!a?'לא נבחרה תשובה':seg.fin?(ok?'ההימור השתלם!':'ההימור הלך'):ok?'נכון! +'+nf(pts(seg)):'לא הפעם'}</p><p class="note" style="margin-top:4px">${q[3]}</p>`)}
+ else if(k==='n'){const[,lo,hi,st,,u]=q,v=a?.v??Math.round((lo+hi)/2/st)*st,f=x=>(hi>2100||lo<1000?nf(x):x)+u;
+  stage.innerHTML=`<h2>${q[0]}</h2><p class="val">${f(v)}</p><input type="range" id="rg" min="${lo}" max="${hi}" step="${st}" value="${v}" aria-label="הניחוש שלך"><div class="ends"><span>${f(lo)}</span><span>${f(hi)}</span></div><div class="steps"><button aria-label="פחות">−</button><button aria-label="יותר">+</button></div><p class="note" id="nt">${a?'הניחוש נשמר. אפשר עוד לשנות.':'מזיזים כדי לנחש.'}</p>`;
+  const rg=$('#rg'),up=()=>{$('.val').textContent=f(+rg.value);$('#nt').textContent='הניחוש נשמר. אפשר עוד לשנות.';put(seg.id,+rg.value,0)};rg.oninput=up;
+  stage.querySelectorAll('.steps button').forEach((b,i)=>b.onclick=()=>{rg.value=+rg.value+(i?st:-st);up()})}
+ else if(k==='nr'){const u=q[5],f=x=>(q[2]>2100||q[1]<1000?nf(x):x)+u;stage.innerHTML=`<h2>${q[0]}</h2><p class="val">${f(q[4])}</p><p class="verdict">${a?`ניחשת ${f(a.v)}. +${nf(pts(seg))}`:'לא נבחר ניחוש'}</p><p class="note" style="margin-top:4px">${q[6]}</p>`}
+ else if(k==='bet'){const v=S.a.bet?.v??0;stage.innerHTML=`<h2>כמה מהנקודות שמים על השאלה האחרונה?</h2><p style="margin:6px 0 0">הנושא: עסקאות גדולות. צדקתם, ההימור מתווסף. טעיתם, הוא נעלם.</p>`;
+  const V=[0,25,50,100];opts(['כלום, אני בכספים','רבע','חצי','הכול'],V.indexOf(v),null,i=>put('bet',V[i],0))}
+ else if(k==='lb'){stage.innerHTML='<h2>מי מוביל?</h2><div data-live="5"></div>';paint()}
+ else if(k==='pod'){const x=rows()[seg.n],pl=['מקום ראשון','מקום שני','מקום שלישי'][seg.n];stage.innerHTML=`<div class="mid" style="text-align:center"><p style="margin:0;font-size:24px;font-weight:700">${pl}</p><h1 style="font-size:58px;overflow-wrap:anywhere">${x?esc(x.n):'אין עדיין'}</h1><p style="font-size:26px;font-weight:700">${x?nf(x.p)+' נק׳':''}</p></div>`}
+ else if(k==='end')end()}
+function end(){const p=score(LEN),t=`אליפות הנסיעה | ${S.name.replace(/\|/g,' ')} | ${S.side} | ${nf(p)}`;
+ $('#top').hidden=$('#bar').hidden=true;
+ stage.innerHTML=`<div class="mid"><p style="margin:0;font-weight:700;font-size:20px;text-align:center">הגענו! התוצאה שלך</p><p class="big" style="font-size:min(22vw,96px);margin:8px 0">${nf(p)}</p><h2 style="margin-top:18px">הטבלה הסופית</h2><div data-live="60"></div>
+ <a class="a" target="_blank" rel="noopener">שולחים לוואטסאפ</a><button class="plain" id="cp" style="width:100%">העתקת התוצאה</button><p id="ct" class="small" style="text-align:center;margin:12px 0 0"></p>
+ <button class="ghost" id="lb" style="width:100%">אין קליטה? טבלה ידנית</button></div>`;
+ $('.a').href='https://wa.me/?text='+encodeURIComponent(t);$('#ct').textContent=t;
+ $('#cp').onclick=async e=>{try{await navigator.clipboard.writeText(t);e.target.textContent='הועתק'}catch{e.target.textContent='מסמנים ומעתיקים מהשורה למטה'}};$('#lb').onclick=board;paint()}
+const head=()=>{const L=rows(),i=L.findIndex(x=>x===P.get(S.pid));$('#score').textContent=nf(score())+' נק׳'+(online()&&L.length>1&&tm()>60&&i>=0?` · מקום ${i+1}/${L.length}`:'')};
+function moveBus(f){$('#bus').style.left=`calc(4% + ${Math.max(0,Math.min(1,f))} * (92% - 150px))`}
+const ENDSEG={k:'end',r:'סוף'};
+function tick(){if(view!=='play')return;
+ const t=tm();moveBus(t/LEN);
+ if(t<0){if(cur!==-1){cur=-1;$('#top').hidden=$('#bar').hidden=true;stage.innerHTML=`<div class="mid"><h2 style="text-align:center" id="hi"></h2><p style="text-align:center;margin:8px 0">יוצאים לדרך בעוד</p><p class="big" id="cd"></p><p class="small" style="text-align:center">משאירים את המסך פתוח.</p><p style="text-align:center" data-in="w"></p></div>`;$('#hi').textContent=S.name+', תפסת מקום';paint();if(S.code!=='0000'){const b=document.createElement('button');b.className='ghost';b.textContent='שינוי שם או קוד';b.onclick=home;stage.append(b)}}
+  const r=Math.ceil(-t);$('#cd').textContent=r>=3600?`${Math.floor(r/3600)}:${String(Math.floor(r/60)%60).padStart(2,'0')}:${String(r%60).padStart(2,'0')}`:`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;return}
+ let i=T.findIndex(s=>t<s.s+s.d);const seg=i<0?ENDSEG:T[i];if(i<0)i=T.length;
+ if(i!==cur){cur=i;$('#top').hidden=$('#bar').hidden=false;push();show(seg);head();if(S.code==='0000'&&seg!==ENDSEG){const b=document.createElement('button');b.className='ghost';b.id='skip';b.textContent='חזרה גנרלית: דילוג';b.onclick=()=>{S.start-=(seg.s+seg.d-tm())*1000+20;save();tick()};stage.append(b)}window.scrollTo(0,0)}
+ if(seg!==ENDSEG)$('#bar i').style.width=100*(1-(t-seg.s)/seg.d)+'%'}
+setInterval(tick,200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+function boot(d){let o=d?.S;if(!o){try{o=JSON.parse(localStorage.getItem(KEY))}catch{}}
+ if(o?.start){S=o;const t=tm();if(t>-12*3600&&t<LEN+1800&&S.name)return play()}
+ home()}
+const H=window.claude?.hot;H?.snapshot?.(()=>({S}));H?.ready?H.ready(boot):boot(H?.data);
+}
+</script></body></html>
